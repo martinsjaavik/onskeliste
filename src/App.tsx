@@ -90,7 +90,6 @@ export default function App() {
       <header className="hero">
         <p className="eyebrow">Familiens ønskeliste</p>
         <h1>{person.name}</h1>
-        {isMe && <p className="you-notice">Dette er din egen liste ✏️</p>}
         <nav className="tabs" aria-label="Velg person">
           {PEOPLE.map((p) => (
             <button
