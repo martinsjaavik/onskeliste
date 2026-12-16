@@ -49,9 +49,10 @@ Cloudflare Pages er anbefalt her: gratis, støtter private GitHub-repoer via Git
 
 ## Funksjoner
 
+- **Innlogging uten passord:** velg navnet ditt på forsiden (lagres i nettleseren). Du kan kun legge til/redigere/fjerne på **egen** liste, men lese alles.
+- **«Merk som kjøpt» på andres ting** — overstreket og falmet, men statusen er **skjult for eieren** av ønsket (overraskelsen bevares). Hvilke knapper du ser styres av hvem du er logget inn som.
 - Legg til / rediger / fjern ønsker (tittel, lenke, pris, beskrivelse, bilde-URL eller opplasting)
 - Fjerning krever bekreftelse
-- «Merk som kjøpt» — strikethrough + falmet kort, synlig for alle
 - Mobilvennlig bottom-sheet-skjema, person-farger gjennom hele UI-et
 - Per-person deep link via hash (`#henrik`), listen oppdateres når appen tas frem igjen
 - Opplastede bilder skaleres ned til maks 640 px og lagres som data-URL i `image_url`-kolonnen (ingen Storage trengs)
@@ -69,7 +70,8 @@ src/
   types.ts
   styles.css
   components/
+    Login.tsx         # velg navn (passordløs innlogging)
     ItemForm.tsx      # legg til / rediger (modal)
-    ItemCard.tsx      # kort med kjøp/rediger/slett
+    ItemCard.tsx      # kort med kjøp/rediger/slett (rollestyrt)
 supabase/schema.sql   # tabell + RLS policies
 ```

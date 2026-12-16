@@ -4,10 +4,17 @@ import type { Item, NewItem, SectionId } from './types'
 import { addItem, deleteItem, listItems, updateItem, usingSupabase } from './supabase'
 import ItemCard from './components/ItemCard'
 import ItemForm from './components/ItemForm'
+import Login from './components/Login'
 
 type FormState = { section: SectionId; item?: Item } | null
 
+const USER_KEY = 'onskeliste.user'
+
 export default function App() {
+  const [me, setMe] = useState<string | null>(() => {
+    const saved = localStorage.getItem(USER_KEY)
+    return saved && PEOPLE.some((p) => p.id === saved) ? saved : null
+  })
   const [personId, setPersonId] = useState(() => {
     const fromHash = location.hash.slice(1)
     return PEOPLE.some((p) => p.id === fromHash) ? fromHash : PEOPLE[0].id
@@ -18,6 +25,8 @@ export default function App() {
   const [form, setForm] = useState<FormState>(null)
 
   const person = PEOPLE.find((p) => p.id === personId)!
+  const isMe = personId === me
+  const mePerson = PEOPLE.find((p) => p.id === me)
 
   const reload = useCallback(async () => {
     try {
@@ -41,6 +50,17 @@ export default function App() {
     location.hash = personId
   }, [personId])
 
+  function login(id: string) {
+    localStorage.setItem(USER_KEY, id)
+    setMe(id)
+    setPersonId(id)
+  }
+
+  function logout() {
+    localStorage.removeItem(USER_KEY)
+    setMe(null)
+  }
+
   async function run(op: () => Promise<void>) {
     try {
       await op()
@@ -63,11 +83,14 @@ export default function App() {
     '--gradient': person.gradient,
   } as CSSProperties
 
+  if (!me) return <Login onLogin={login} />
+
   return (
     <div className="app" style={style}>
       <header className="hero">
         <p className="eyebrow">Familiens ønskeliste</p>
         <h1>{person.name}</h1>
+        {isMe && <p className="you-notice">Dette er din egen liste ✏️</p>}
         <nav className="tabs" aria-label="Velg person">
           {PEOPLE.map((p) => (
             <button
@@ -103,18 +126,22 @@ export default function App() {
                     </h2>
                     <p className="hint">{s.hint}</p>
                   </div>
-                  <button className="primary add" onClick={() => setForm({ section: s.id })}>
-                    + Legg til
-                  </button>
+                  {isMe && (
+                    <button className="primary add" onClick={() => setForm({ section: s.id })}>
+                      + Legg til
+                    </button>
+                  )}
                 </div>
                 {list.length === 0 ? (
-                  <p className="empty">Ingenting her ennå.</p>
+                  <p className="empty">{isMe ? 'Ingenting her ennå — legg til noe!' : `${person.name} har ikke lagt inn noe her ennå.`}</p>
                 ) : (
                   <div className="grid">
                     {list.map((item) => (
                       <ItemCard
                         key={item.id}
                         item={item}
+                        canManage={isMe}
+                        canBuy={!isMe}
                         onToggleBought={(i) => run(() => updateItem(i.id, { bought: !i.bought }))}
                         onEdit={(i) => setForm({ section: i.section, item: i })}
                         onDelete={(i) => run(() => deleteItem(i.id))}
@@ -128,7 +155,7 @@ export default function App() {
         )}
       </main>
 
-      {form && (
+      {form && isMe && (
         <ItemForm
           person={personId}
           section={form.section}
@@ -137,6 +164,13 @@ export default function App() {
           onCancel={() => setForm(null)}
         />
       )}
+
+      <footer className="userbar">
+        <span>
+          Innlogget som <strong>{mePerson?.name}</strong>
+        </span>
+        <button className="ghost" onClick={logout}>Bytt person</button>
+      </footer>
     </div>
   )
 }

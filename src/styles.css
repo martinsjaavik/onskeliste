@@ -58,6 +58,7 @@ h4 { margin: 0; font-size: 17px; }
 .meta a:hover { text-decoration: underline; }
 .row-actions, .confirm { display: flex; gap: 6px; align-items: center; margin-top: auto; padding-top: 4px; }
 .row-actions .chip { margin-right: auto; }
+.row-actions.manage-only .icon:first-of-type { margin-left: auto; }
 .confirm { flex-wrap: wrap; font-size: 14px; }
 .confirm span { flex-basis: 100%; }
 button { font-family: inherit; cursor: pointer; }
@@ -83,3 +84,17 @@ p.error { padding: 8px 12px; border-radius: 10px; font-size: 14px; margin: 0; }
 .modal input:focus, .modal textarea:focus { outline: 2px solid var(--accent); border-color: transparent; }
 .preview { max-height: 140px; object-fit: contain; border-radius: 12px; }
 .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+
+/* Innlogging */
+.login { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; background: linear-gradient(160deg, #ffe9f1, #e8f0ff 55%, #e3f7ee); }
+.login-card { background: #fff; border-radius: 28px; box-shadow: var(--shadow); padding: 36px 28px; max-width: 440px; width: 100%; text-align: center; }
+.login-card h1 { font-family: 'Fraunces', Georgia, serif; font-size: 40px; margin: 4px 0 8px; color: var(--ink); background: linear-gradient(135deg,#2f6fed,#e0457b); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.login-card .hint { color: var(--muted); font-size: 14px; margin: 0 0 22px; }
+.login-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.login-person { border: 0; border-radius: 16px; padding: 20px 12px; font: 600 17px 'Inter', sans-serif; color: #fff; box-shadow: var(--shadow); transition: transform 0.15s; }
+.login-person:hover { transform: translateY(-2px) scale(1.02); }
+
+/* Egne/andres lister */
+.you-notice { margin: -8px 0 10px; font-size: 14px; color: var(--dark); font-weight: 500; }
+.userbar { position: fixed; bottom: 0; left: 0; right: 0; display: flex; justify-content: center; align-items: center; gap: 14px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(8px); font-size: 14px; color: var(--muted); border-top: 1px solid #efe6f0; z-index: 5; }
+.userbar .ghost { padding: 6px 12px; font-size: 13px; }

@@ -4,16 +4,22 @@ import { formatPrice } from '../image'
 
 interface Props {
   item: Item
+  /** true når man ser på sin egen liste: rediger/slett */
+  canManage: boolean
+  /** true når man ser på andres lister: se/merk kjøpt */
+  canBuy: boolean
   onToggleBought: (item: Item) => void
   onEdit: (item: Item) => void
   onDelete: (item: Item) => void
 }
 
-export default function ItemCard({ item, onToggleBought, onEdit, onDelete }: Props) {
+export default function ItemCard({ item, canManage, canBuy, onToggleBought, onEdit, onDelete }: Props) {
   const [confirming, setConfirming] = useState(false)
+  // «Kjøpt» er en overraskelse — eieren selv skal aldri se det
+  const showBought = canBuy && item.bought
 
   return (
-    <article className={`card${item.bought ? ' bought' : ''}`}>
+    <article className={`card${showBought ? ' bought' : ''}`}>
       {item.image_url && <img className="thumb" src={item.image_url} alt="" loading="lazy" referrerPolicy="no-referrer" />}
       <div className="card-body">
         <h4>{item.title}</h4>
@@ -33,12 +39,18 @@ export default function ItemCard({ item, onToggleBought, onEdit, onDelete }: Pro
             <button className="ghost" onClick={() => setConfirming(false)}>Nei</button>
           </div>
         ) : (
-          <div className="row-actions">
-            <button className="chip" onClick={() => onToggleBought(item)} aria-pressed={item.bought}>
-              {item.bought ? '✓ Kjøpt' : 'Merk som kjøpt'}
-            </button>
-            <button className="icon" onClick={() => onEdit(item)} aria-label={`Rediger ${item.title}`}>✎</button>
-            <button className="icon" onClick={() => setConfirming(true)} aria-label={`Fjern ${item.title}`}>🗑</button>
+          <div className={`row-actions${canManage && !canBuy ? ' manage-only' : ''}`}>
+            {canBuy && (
+              <button className="chip" onClick={() => onToggleBought(item)} aria-pressed={item.bought}>
+                {item.bought ? '✓ Kjøpt' : 'Merk som kjøpt'}
+              </button>
+            )}
+            {canManage && (
+              <>
+                <button className="icon" onClick={() => onEdit(item)} aria-label={`Rediger ${item.title}`}>✎</button>
+                <button className="icon" onClick={() => setConfirming(true)} aria-label={`Fjern ${item.title}`}>🗑</button>
+              </>
+            )}
           </div>
         )}
       </div>
