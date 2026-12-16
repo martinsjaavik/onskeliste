@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type CSSProperties } from 'react'
 import { PEOPLE, SECTIONS } from './people'
 import type { Item, NewItem, SectionId } from './types'
-import { addItem, deleteItem, listItems, updateItem, usingSupabase } from './supabase'
+import { addItem, deleteItem, listItems, updateItem } from './api'
 import ItemCard from './components/ItemCard'
 import ItemForm from './components/ItemForm'
 import Login from './components/Login'
@@ -108,9 +108,6 @@ export default function App() {
       </header>
 
       <main>
-        {!usingSupabase && (
-          <p className="notice">Lokal modus: Supabase er ikke konfigurert, data lagres kun i denne nettleseren.</p>
-        )}
         {error && <p className="notice error">{error}</p>}
         {loading ? (
           <p className="empty">Laster…</p>

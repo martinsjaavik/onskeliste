@@ -1,10 +1,6 @@
-// Henter bilde-URL fra en produktside (og:image / twitter:image / første <img>)
-// Deploy: supabase functions deploy fetch-image --no-verify-jwt
-const CORS = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-}
+import { json, preflight } from '../api/_lib'
 
+// Henter og:image/twitter:image/forste <img> fra en produktside, server-side (ingen CORS-problemer)
 function extract(html: string, pageUrl: string): string | null {
   const patterns = [
     /<meta[^>]+property=["']og:image(?::secure_url)?["'][^>]+content=["']([^"']+)["']/i,
@@ -26,30 +22,22 @@ function extract(html: string, pageUrl: string): string | null {
   return null
 }
 
-Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS })
-  if (req.method !== 'POST') {
-    return new Response('Method not allowed', { status: 405, headers: CORS })
-  }
+export const onRequestOptions = () => preflight()
+
+export const onRequestPost: PagesFunction = async ({ request }) => {
   try {
-    const { url } = await req.json()
+    const { url } = await request.json()
     const parsed = new URL(url)
     if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') throw new Error('bad protocol')
     const res = await fetch(parsed.href, {
-      headers: { 'user-agent': 'Mozilla/5.0 (compatible; OnskelisteBot/1.0)' },
+      headers: { 'user-agent': 'Mozilla/5.0 (compatible; GavelisteBot/1.0)' },
       redirect: 'follow',
       signal: AbortSignal.timeout(10000),
     })
     if (!res.ok) throw new Error(`status ${res.status}`)
     const html = (await res.text()).slice(0, 500_000)
-    const image = extract(html, parsed.href)
-    return new Response(JSON.stringify({ image }), {
-      headers: { ...CORS, 'content-type': 'application/json' },
-    })
-  } catch (e) {
-    return new Response(JSON.stringify({ image: null, error: String(e) }), {
-      status: 200,
-      headers: { ...CORS, 'content-type': 'application/json' },
-    })
+    return json({ image: extract(html, parsed.href) })
+  } catch {
+    return json({ image: null })
   }
-})
+}

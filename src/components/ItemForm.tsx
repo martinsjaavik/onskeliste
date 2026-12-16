@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import type { Item, NewItem, SectionId } from '../types'
 import { fileToDataUrl, normalizeUrl } from '../image'
-import { fetchImageFromUrl, usingSupabase } from '../supabase'
+import { fetchImageFromUrl } from '../api'
 
 interface Props {
   person: string
@@ -24,7 +24,7 @@ export default function ItemForm({ person, section, initial, onSave, onCancel }:
   // Prøv å hente bilde automatisk når lenke-feltet forlates, hvis bilde-feltet er tomt
   async function onUrlBlur() {
     const pageUrl = normalizeUrl(url)
-    if (!pageUrl || image || !usingSupabase) return
+    if (!pageUrl || image) return
     setImgStatus('soker')
     const found = await fetchImageFromUrl(pageUrl)
     if (found) {

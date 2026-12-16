@@ -1,6 +1,6 @@
 # 🎁 Familieønskeliste
 
-Felles ønskeliste for familien — én fane per person, tre seksjoner: **Alltid fint å få**, **Ønsker seg** og **Sparer til**. Bygget med React + Vite + TypeScript, data i Supabase (gratisnivå), deploy på Cloudflare Pages.
+Felles ønskeliste for familien — én fane per person, tre seksjoner: **Alltid fint å få**, **Ønsker seg** og **Sparer til**. Bygget med React + Vite + TypeScript, data i Cloudflare D1, deploy på Cloudflare Pages — alt samlet i én gratis Cloudflare-konto.
 
 Personer: Martin, Marie, Henrik, Kjell Arne, Kjersti, Heidi og Ida — hver med eget fargetema.
 
@@ -13,33 +13,33 @@ npm run dev
 
 Uten Supabase-konfigurasjon kjører appen i **lokal modus** (data lagres kun i nettleseren, og det vises et gult varsel).
 
-## Sette opp Supabase (5 min)
+## Data: Cloudflare D1
 
-1. Lag en konto på [supabase.com](https://supabase.com) (gratis) og opprett et nytt prosjekt.
-2. Åpne **SQL Editor** i prosjektet og lim inn innholdet i [`supabase/schema.sql`](supabase/schema.sql). Dette lager `items`-tabellen med Row Level Security og åpne policies for anon-nøkkelen (familiebruk uten innlogging).
-3. Gå til **Project Settings → API** og kopier **Project URL** og **anon public key**.
-4. Lag `.env.local` i repoets rot (bruk [.env.example](.env.example) som mal):
+Dataene ligger i **Cloudflare D1** (gratis SQLite-database) og API-et kjører som Pages Functions på samme domene som appen — ingen nøkler i frontend, ingen eksterne tjenester.
 
-   ```
-   VITE_SUPABASE_URL=https://DITT-PROSJEKT.supabase.co
-   VITE_SUPABASE_ANON_KEY=din-anon-public-key
-   ```
-
-5. Start `npm run dev` på nytt — det gule varslet skal være borte.
-
-Disse to nøklene er trygge å ha i frontend (anon key + RLS). Service role-key skal **aldri** brukes i frontend.
-
-### Bilde-autohenting (valgfri bonus)
-
-Når du limer inn en produktlenke, prøver appen å hente bilde automatisk (og:image). Det krever en liten edge function:
+Databasen `gaveliste` er allerede opprettet og koblet til via [wrangler.toml](wrangler.toml). Trenger du å gjenskape den fra bunnen (ny konto el.):
 
 ```bash
-npx supabase login
-npx supabase link --project-ref DITT-PROSJEKT-REF   # finnes i Project Settings → General
-npx supabase functions deploy fetch-image --no-verify-jwt
+npx wrangler login
+npx wrangler d1 create gaveliste          # oppdater database_id i wrangler.toml
+npx wrangler d1 execute gaveliste --remote --file db/schema.sql -y
+npx wrangler pages deploy --project-name gaveliste --branch main
 ```
 
-Funksjonen ([supabase/functions/fetch-image](supabase/functions/fetch-image/index.ts)) henter siden server-side og plukker ut `og:image`/`twitter:image`/første `<img>`. Uten den fungerer appen som før — du legger inn bilde-URL eller laster opp manuelt.
+### Kjøre lokalt
+
+```bash
+npm install
+npm run dev
+```
+
+Vite proxyer `/api` til produksjons-API-et (se [vite.config.ts](vite.config.ts)) — samme data overalt. Vil du kjøre hele stacken lokalt med egen database:
+
+```bash
+npm run build
+npx wrangler d1 execute gaveliste --local --file db/schema.sql
+npx wrangler pages dev dist --port 8788
+```
 
 ## Deploy på Cloudflare Pages
 
@@ -74,7 +74,8 @@ npx wrangler pages deploy dist --project-name gaveliste --branch main
 - Fjerning krever bekreftelse
 - Mobilvennlig bottom-sheet-skjema, person-farger gjennom hele UI-et
 - Per-person deep link via hash (`#henrik`), listen oppdateres når appen tas frem igjen
-- Opplastede bilder skaleres ned til maks 640 px og lagres som data-URL i `image_url`-kolonnen (ingen Storage trengs)
+- Bilde-autohenting: lim inn produktlenke, så hentes `og:image`-bildet automatisk (skjer server-side i API-et)
+- Opplastede bilder skaleres ned til maks 640 px og lagres som data-URL i `image_url`-kolonnen
 
 ## Mappestruktur
 
@@ -84,7 +85,7 @@ src/
   main.tsx            # oppstart
   App.tsx             # faner, seksjoner, state
   people.ts           # personer, farger, seksjoner
-  supabase.ts         # datalag (Supabase + lokal fallback)
+  api.ts              # datalag mot /api (Pages Functions)
   image.ts            # bildeskalering, prisformatering
   types.ts
   styles.css
@@ -92,5 +93,7 @@ src/
     Login.tsx         # velg navn (passordløs innlogging)
     ItemForm.tsx      # legg til / rediger (modal)
     ItemCard.tsx      # kort med kjøp/rediger/slett (rollestyrt)
-supabase/schema.sql   # tabell + RLS policies
+functions/api/        # API (Pages Functions): CRUD + bildehenting
+db/schema.sql          # D1-schema
+wrangler.toml         # Cloudflare-konfig (D1-binding)
 ```

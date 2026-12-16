@@ -1,0 +1,8 @@
+name = "gaveliste"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-10"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "gaveliste"
+database_id = "63b2f83f-ca96-40ec-a079-337cc79d1468"
