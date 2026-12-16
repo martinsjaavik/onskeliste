@@ -48,3 +48,11 @@ export async function deleteItem(id: string): Promise<void> {
   const { error } = await client.from('items').delete().eq('id', id)
   if (error) throw error
 }
+
+/** Henter bilde-URL fra en produktside via edge function (og:image o.l.). Krever Supabase. */
+export async function fetchImageFromUrl(pageUrl: string): Promise<string | null> {
+  if (!client) return null
+  const { data, error } = await client.functions.invoke('fetch-image', { body: { url: pageUrl } })
+  if (error || !data?.image) return null
+  return data.image as string
+}

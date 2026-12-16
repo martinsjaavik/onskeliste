@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import type { Item, NewItem, SectionId } from '../types'
 import { fileToDataUrl, normalizeUrl } from '../image'
+import { fetchImageFromUrl, usingSupabase } from '../supabase'
 
 interface Props {
   person: string
@@ -18,6 +19,21 @@ export default function ItemForm({ person, section, initial, onSave, onCancel }:
   const [image, setImage] = useState(initial?.image_url ?? '')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [imgStatus, setImgStatus] = useState<'' | 'soker' | 'fant' | 'ikke-fant'>('')
+
+  // Prøv å hente bilde automatisk når lenke-feltet forlates, hvis bilde-feltet er tomt
+  async function onUrlBlur() {
+    const pageUrl = normalizeUrl(url)
+    if (!pageUrl || image || !usingSupabase) return
+    setImgStatus('soker')
+    const found = await fetchImageFromUrl(pageUrl)
+    if (found) {
+      setImage(found)
+      setImgStatus('fant')
+    } else {
+      setImgStatus('ikke-fant')
+    }
+  }
 
   async function submit(e: FormEvent) {
     e.preventDefault()
@@ -61,7 +77,10 @@ export default function ItemForm({ person, section, initial, onSave, onCancel }:
         </label>
         <label>
           Lenke
-          <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://…" inputMode="url" />
+          <input value={url} onChange={(e) => setUrl(e.target.value)} onBlur={onUrlBlur} placeholder="https://…" inputMode="url" />
+          {imgStatus === 'soker' && <span className="img-status">Søker etter bilde…</span>}
+          {imgStatus === 'fant' && <span className="img-status ok">Hentet bilde automatisk ✓</span>}
+          {imgStatus === 'ikke-fant' && <span className="img-status">Fant ikke bilde automatisk — lim inn bilde-URL eller last opp</span>}
         </label>
         <label>
           Pris (kr)

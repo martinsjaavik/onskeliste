@@ -29,6 +29,18 @@ Uten Supabase-konfigurasjon kjører appen i **lokal modus** (data lagres kun i n
 
 Disse to nøklene er trygge å ha i frontend (anon key + RLS). Service role-key skal **aldri** brukes i frontend.
 
+### Bilde-autohenting (valgfri bonus)
+
+Når du limer inn en produktlenke, prøver appen å hente bilde automatisk (og:image). Det krever en liten edge function:
+
+```bash
+npx supabase login
+npx supabase link --project-ref DITT-PROSJEKT-REF   # finnes i Project Settings → General
+npx supabase functions deploy fetch-image --no-verify-jwt
+```
+
+Funksjonen ([supabase/functions/fetch-image](supabase/functions/fetch-image/index.ts)) henter siden server-side og plukker ut `og:image`/`twitter:image`/første `<img>`. Uten den fungerer appen som før — du legger inn bilde-URL eller laster opp manuelt.
+
 ## Deploy på Cloudflare Pages
 
 Cloudflare Pages er anbefalt her: gratis, støtter private GitHub-repoer via GitHub-appen, og gir `onskeliste.pages.dev`-URL rett ut av boksen.
