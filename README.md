@@ -43,21 +43,28 @@ Funksjonen ([supabase/functions/fetch-image](supabase/functions/fetch-image/inde
 
 ## Deploy på Cloudflare Pages
 
-Cloudflare Pages er anbefalt her: gratis, støtter private GitHub-repoer via GitHub-appen, og gir `onskeliste.pages.dev`-URL rett ut av boksen.
+Appen kjører live på **https://gaveliste.pages.dev** (Cloudflare Pages, gratis).
 
-1. Push dette repoet til GitHub (privat repo er greit).
-2. Gå til [pages.cloudflare.com](https://pages.cloudflare.com) → **Create a project → Connect to Git**.
-3. Velg repoet og autoriser GitHub-appen.
-4. Build settings:
-   - **Framework preset:** Vite
-   - **Build command:** `npm run build`
-   - **Build output directory:** `dist`
-   - **Environment variables:** legg inn `VITE_SUPABASE_URL` og `VITE_SUPABASE_ANON_KEY` (samme verdier som i `.env.local`).
-5. **Save and Deploy** — første deploy tar et par minutter.
-6. Gå til **Custom domains** og endre navnet til f.eks. `onskeliste`, så URL-en blir `https://onskeliste.pages.dev`. Hvis navnet er tatt, prøv `onskeliste-familien` el.l.
-7. Videre pushes til `main` deployes automatisk.
+### Automatisk deploy fra `main` (GitHub Actions)
 
-> Alternativ: Netlify og Vercel fungerer like greit med samme build-kommando og miljøvariabler.
+Workflowen [.github/workflows/deploy.yml](.github/workflows/deploy.yml) er på plass. Aktiver den med to secrets i repoet (GitHub → Settings → Secrets and variables → Actions):
+
+1. `CLOUDFLARE_API_TOKEN` — lag en token på [dash.cloudflare.com/profile/api-tokens](https://dash.cloudflare.com/profile/api-tokens) med malen **«Cloudflare Pages — Edit»**
+2. `CLOUDFLARE_ACCOUNT_ID` — `ac6e845b25a7b8ddb698d4e47e01a3c3`
+3. (Valgfri) `VITE_SUPABASE_URL` og `VITE_SUPABASE_ANON_KEY` hvis Supabase er satt opp, så bygget inneholder nøklene
+
+Deretter deployer hver push til `main` automatisk.
+
+### Manuell deploy
+
+```bash
+npm run build
+npx wrangler pages deploy dist --project-name gaveliste --branch main
+```
+
+(krever `npx wrangler login` én gang)
+
+> Appen ligger også på https://martinsjaavik.github.io/onskeliste/ (gh-pages-branchen) som backup.
 
 ## Funksjoner
 
