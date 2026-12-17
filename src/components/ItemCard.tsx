@@ -15,8 +15,10 @@ interface Props {
 
 export default function ItemCard({ item, canManage, canBuy, onToggleBought, onEdit, onDelete }: Props) {
   const [confirming, setConfirming] = useState(false)
-  // «Kjøpt» er en overraskelse — eieren selv skal aldri se det
-  const showBought = canBuy && item.bought
+  // «Alltid fint å få» er forbruksvarer man kan få flere av, så der finnes ingen kjøpt-status.
+  // «Kjøpt» er en overraskelse — eieren selv skal aldri se det.
+  const buyable = canBuy && item.section !== 'alltid'
+  const showBought = buyable && item.bought
 
   return (
     <article className={`card${showBought ? ' bought' : ''}`}>
@@ -39,8 +41,8 @@ export default function ItemCard({ item, canManage, canBuy, onToggleBought, onEd
             <button className="ghost" onClick={() => setConfirming(false)}>Nei</button>
           </div>
         ) : (
-          <div className={`row-actions${canManage && !canBuy ? ' manage-only' : ''}`}>
-            {canBuy && (
+          <div className={`row-actions${canManage && !buyable ? ' manage-only' : ''}`}>
+            {buyable && (
               <button className="chip" onClick={() => onToggleBought(item)} aria-pressed={item.bought}>
                 {item.bought ? '✓ Kjøpt' : 'Merk som kjøpt'}
               </button>
