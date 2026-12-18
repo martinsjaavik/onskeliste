@@ -87,6 +87,7 @@ export default function App() {
 
   return (
     <div className="app" style={style}>
+      <p className="top-tip">💡 Alltid husk å sjekke flere leverandører for å finne de beste prisene</p>
       <header className="hero">
         <p className="eyebrow">Familiens ønskeliste</p>
         <h1>{person.name}</h1>

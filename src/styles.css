@@ -99,3 +99,5 @@ p.error { padding: 8px 12px; border-radius: 10px; font-size: 14px; margin: 0; }
 /* Egne/andres lister */
 .userbar { position: fixed; bottom: 0; left: 0; right: 0; display: flex; justify-content: center; align-items: center; gap: 14px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(8px); font-size: 14px; color: var(--muted); border-top: 1px solid #efe6f0; z-index: 5; }
 .userbar .ghost { padding: 6px 12px; font-size: 13px; }
+
+.top-tip { margin: 0; padding: 10px 20px; text-align: center; font-size: 14px; font-weight: 500; color: var(--dark); background: var(--soft); border-bottom: 1px solid rgba(0, 0, 0, 0.05); }
