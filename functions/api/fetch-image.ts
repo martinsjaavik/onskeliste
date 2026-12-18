@@ -34,6 +34,8 @@ function attrs(tag: string): Record<string, string> {
 
 function abs(src: string | undefined, base: string): string | null {
   if (!src || src.startsWith('data:')) return null
+  // Forkast uutfylte maler ("${bilde}", "{{img}}") fra JS-genererte sider
+  if (/\$\{|\{\{|%7B|%24%7B/i.test(src)) return null
   try {
     return new URL(src.startsWith('//') ? `https:${src}` : src, base).href
   } catch {
